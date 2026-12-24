@@ -1,44 +1,42 @@
 # tree-sitter-purescript
-[Purescript](https://github.com/purescript/purescript) language grammar for [Tree-sitter](https://tree-sitter.github.io/tree-sitter/).
 
-## Current state of the grammar
-Parsing and highlighting is handled rather well; for instance, parsing 57k LOC of PureScript code across 700 files returns no errors, so it will work very well for your regular syntax highlighting tasks.
+[![CI](https://github.com/grammar-grove/tree-sitter-purescript/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-purescript/actions/workflows/ci.yml)
 
-The areas of potential improvement at the moment are cleaner, better structured node trees, more elaborate queries, reducing the size of and the dependency for the C scanner as well as increasing the amount of tests. Some documentation wouldn't hurt too.
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for PureScript, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-## Editor support
+## Origin
 
-### Helix
-PureScript support works out of the box.
+Forked from [postsolar/tree-sitter-purescript](https://github.com/postsolar/tree-sitter-purescript) and detached from its fork network.
+Upstream changes are merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last
+synced commit.
 
-### Kakoune
-Default configuration is present for [kak-tree-sitter](https://github.com/phaazon/kak-tree-sitter). Install the plugin and install PureScript grammar with `ktsctl -fci purescript`.
+## Use
 
-### (Neo)Vim
-PureScript support is available with [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) plugin. First of all, make sure your Neovim installation recognizes PureScript filetype. If you have [purescript-vim](https://github.com/purescript-contrib/purescript-vim) installed, this is already the case. If you haven't, you can either [install](https://github.com/purescript-contrib/purescript-vim#installation) it, or add PS filetype manually. To add it manually, add this to your `init.lua`:
-```vim
-vim.filetype.add({ extension = { purs = 'purescript' }})
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Known limitations
+
+- A very long single line, or many unterminated `{-` openers, parses in quadratic time.
+- Layouts nest at most 512 deep; anything deeper is a parse error.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
-After that, install the grammar with `:TSInstall purescript` and it's ready.
 
-##### Q: Should I use this or `purescript-vim`?
-Our grammar seems to provide more extensive highlighting, but these two do not conflict. If you enjoy the features that `purescript-vim` plugin provides, you can as well keep using both.
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-### Zed
-[Zed editor](https://github.com/zed-industries/zed) includes PureScript support (thanks to [@ivanmoreau](https://github.com/zed-industries/zed/pull/6911)).
+## License
 
-### Emacs
-TBA.
-
-### Other editors
-Please suggest your ideas via issues.
-
-## Issues reporting and contributing
-If you notice something not working correctly or simply have a suggestion or request to make, don't hesitate to open an issue, or open a pull request if you have code to share.
-
-## Related projects
-- [purescript-language-cst-parser](https://github.com/natefaubion/purescript-language-cst-parser) - PureScript CST Parser written in PureScript.
-
-## Acknowledgments
-- [tree-sitter-haskell](https://github.com/tree-sitter/tree-sitter-haskell) contributors for developing the original grammar
-- [Maskhjarna/tree-sitter-purescript](https://github.com/Maskhjarna/tree-sitter-purescript) for starting the fork and inspiring further work
+[MIT](LICENSE), with the upstream authors' copyright retained.

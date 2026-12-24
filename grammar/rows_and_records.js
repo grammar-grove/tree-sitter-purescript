@@ -1,4 +1,4 @@
-const { sep, parens, braces } = require('./util.js')
+const { sep, parens, braces } = require("./util.js");
 
 module.exports = {
   /** Terminology:
@@ -22,105 +22,60 @@ module.exports = {
   // -----------------------------------------------------------------
   // Type-level
 
-  _field_name_ty: $ =>
+  _field_name_ty: ($) =>
     choice(
       // dynamic precedence because it conflicts with `annotated_type_variable`
       alias(prec.dynamic(0, $.type_variable), $.field_name),
-      alias(choice($.string, $.triple_quote_string), $.field_name)
+      alias(choice($.string, $.triple_quote_string), $.field_name),
     ),
 
-  row_field: $ =>
-    seq(
-      $._field_name_ty,
-      $._colon2,
-      $._type
-    ),
+  row_field: ($) => seq($._field_name_ty, $._colon2, $._type),
 
-  _row_variable: $ =>
-    prec(1, seq(
-      '|',
-      choice($._type, $.type_variable)
-    )),
+  _row_variable: ($) => prec(1, seq("|", choice($._type, $.type_variable))),
 
   // There is currently a rather fragile configuration of dynamic
   // precedence levels between row_type, _field_name_ty and type_name.
   // I'm not sure how it works, but thankfully it does.
-  row_type: $ =>
-    prec.dynamic(1, parens(seq(
-      sep($.comma, $.row_field),
-      optional($._row_variable)
-    ))),
+  row_type: ($) => prec.dynamic(1, parens(seq(sep($.comma, $.row_field), optional($._row_variable)))),
 
-  record_type_literal: $ =>
-    braces(seq(
-      sep($.comma, $.row_field),
-      optional($._row_variable)
-    )),
+  record_type_literal: ($) => braces(seq(sep($.comma, $.row_field), optional($._row_variable))),
 
   // -----------------------------------------------------------------
   // Value-level
 
-  _field_name: $ =>
-    alias(
-      choice($.string, $.triple_quote_string, $.variable),
-      $.field_name
-    ),
+  _field_name: ($) => alias(choice($.string, $.triple_quote_string, $.variable), $.field_name),
 
-  field_wildcard: $ =>
+  field_wildcard: ($) =>
     // higher precedence because of the conflict with patterns
     prec(1, $.wildcard),
 
-  record_field: $ => {
+  record_field: ($) => {
     // higher precedence because of the conflict with patterns
-    const field_pun =
-      prec(1, alias($.variable, $.field_pun))
+    const field_pun = prec(1, alias($.variable, $.field_pun));
 
-    const wildcard_or_field =
-      choice($.field_wildcard, alias($._exp, $.field_value))
+    const wildcard_or_field = choice($.field_wildcard, alias($._exp, $.field_value));
 
-    const pair =
-      seq($._field_name, ':', wildcard_or_field)
+    const pair = seq($._field_name, ":", wildcard_or_field);
 
-    return choice(field_pun, pair)
+    return choice(field_pun, pair);
   },
 
-  record_literal: $ =>
+  record_literal: ($) =>
     // higher precedence because of the conflict with patterns
     prec(1, braces(sep($.comma, $.record_field))),
 
-  _record_field_update: $ => {
-    const nested_update =
-      braces(sep($.comma,
-        alias($._record_field_update, $.record_update)
-      ))
+  _record_field_update: ($) => {
+    const nested_update = braces(sep($.comma, alias($._record_field_update, $.record_update)));
 
-    const update_or_nested_update =
-      choice(
-        seq('=', choice($.wildcard, $._exp)),
-        nested_update
-      )
+    const update_or_nested_update = choice(seq("=", choice($.wildcard, $._exp)), nested_update);
 
-    return seq($._field_name, update_or_nested_update)
+    return seq($._field_name, update_or_nested_update);
   },
 
   // It is easier to construct a specific set of options here:
   // `_aexp` would be too permissive and bring potential problems
   // such as precedence issues
-  _record_update_lhs: $ =>
-    choice(
-      $.wildcard,
-      $.hole,
-      $._qvarid,
-      $.record_literal,
-      $.exp_record_access,
-      $.exp_parens,
-    ),
+  _record_update_lhs: ($) => choice($.wildcard, $.hole, $._qvarid, $.record_literal, $.exp_record_access, $.exp_parens),
 
-  record_update: $ =>
-    seq(
-      $._record_update_lhs,
-      braces(sep($.comma, $._record_field_update))
-    ),
-
-}
-
+  record_update: ($) => seq($._record_update_lhs, braces(sep($.comma, $._record_field_update))),
+};

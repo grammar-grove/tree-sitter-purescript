@@ -216,3 +216,92 @@ f = case a of
             (pat_wildcard))
           exp: (exp_literal
             (integer)))))))
+
+================================================================================
+as-patterns in function heads, lambdas, alternatives and do blocks
+================================================================================
+
+f m@(Just x) y @ _ = \z@(Just _) -> case z of
+  w@{ a } -> do
+    p@(Tuple q r) <- m
+    let s@{ t } = p
+    pure (foo @Int t)
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (function
+    (variable)
+    (patterns
+      (pat_as
+        (variable)
+        (pat_parens
+          (pat_apply
+            (pat_name
+              (constructor))
+            (pat_name
+              (variable)))))
+      (pat_as
+        (variable)
+        (pat_wildcard
+          (pat_wildcard))))
+    (exp_lambda
+      (pat_as
+        (variable)
+        (pat_parens
+          (pat_apply
+            (pat_name
+              (constructor))
+            (pat_wildcard
+              (pat_wildcard)))))
+      (exp_case
+        (exp_name
+          (variable))
+        (alts
+          (alt
+            (pat_as
+              (variable)
+              (pat_record
+                (pat_fields
+                  (pat_field
+                    (field_name)))))
+            (exp_do
+              (statement
+                (bind_pattern
+                  (pat_as
+                    (variable)
+                    (pat_parens
+                      (pat_apply
+                        (pat_name
+                          (constructor))
+                        (pat_name
+                          (variable))
+                        (pat_name
+                          (variable)))))
+                  (exp_name
+                    (variable))))
+              (statement
+                (let
+                  (declarations
+                    (function
+                      (pat_as
+                        (variable)
+                        (pat_record
+                          (pat_fields
+                            (pat_field
+                              (field_name)))))
+                      (exp_name
+                        (variable))))))
+              (statement
+                (exp_apply
+                  (exp_name
+                    (variable))
+                  (exp_parens
+                    (exp_apply
+                      (exp_name
+                        (variable))
+                      (exp_type_application
+                        (type_name
+                          (type)))
+                      (exp_name
+                        (variable)))))))))))))

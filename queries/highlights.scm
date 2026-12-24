@@ -193,4 +193,3 @@
       (variable) @operator)))
 
 (patterns (pat_as "@" @namespace))
-

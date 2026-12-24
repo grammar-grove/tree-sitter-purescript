@@ -9,4 +9,3 @@
 
 (exp_name
   (variable)) @local.reference
-

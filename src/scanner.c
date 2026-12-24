@@ -160,6 +160,9 @@ typedef struct {
   uint16_t *data;
 } indent_vec;
 
+// The deepest layout nesting whose stack still fits in the serialization buffer.
+#define MAX_LAYOUTS (TREE_SITTER_SERIALIZATION_BUFFER_SIZE / sizeof(uint16_t))
+
 // --------------------------------------------------------------------------------------------------------
 // State
 // --------------------------------------------------------------------------------------------------------
@@ -1115,6 +1118,7 @@ static Result inline_tokens(State *state) {
  */
 static Result layout_start(uint32_t column, State *state) {
   if (state->symbols[START]) {
+    if (state->indents->len >= MAX_LAYOUTS) return res_fail;
     switch (PEEK) {
       case '-': {
         Result res = minus(state);
@@ -1371,10 +1375,9 @@ bool tree_sitter_purescript_external_scanner_scan(void *indents_v, TSLexer *lexe
 unsigned tree_sitter_purescript_external_scanner_serialize(void *indents_v, char *buffer) {
   indent_vec *indents = (indent_vec*) indents_v;
   unsigned to_copy = sizeof(indents->data[0]) * indents->len;
-  if (to_copy > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
-    return 0;
+  if (to_copy > 0) {
+    memcpy(buffer, indents->data, to_copy);
   }
-  memcpy(buffer, indents->data, to_copy);
   return to_copy;
 }
 
@@ -1386,10 +1389,11 @@ unsigned tree_sitter_purescript_external_scanner_serialize(void *indents_v, char
 void tree_sitter_purescript_external_scanner_deserialize(void *indents_v, char *buffer, unsigned length) {
   indent_vec *indents = (indent_vec*) indents_v;
   unsigned els = length / sizeof(indents->data[0]);
+  indents->len = 0;
   if (els > 0) {
     VEC_GROW(indents, els);
     indents->len = els;
-    memcpy(indents->data, buffer, length);
+    memcpy(indents->data, buffer, els * sizeof(indents->data[0]));
   }
 }
 

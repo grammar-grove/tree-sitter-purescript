@@ -3597,11 +3597,8 @@
           }
         },
         {
-          "type": "IMMEDIATE_TOKEN",
-          "content": {
-            "type": "STRING",
-            "value": "@"
-          }
+          "type": "STRING",
+          "value": "@"
         },
         {
           "type": "FIELD",
@@ -6140,6 +6137,10 @@
     [
       "_fun_name",
       "pat_name"
+    ],
+    [
+      "exp_name",
+      "pat_as"
     ],
     [
       "signature",

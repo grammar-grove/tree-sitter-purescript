@@ -4,17 +4,17 @@
     {
       "name": "purescript",
       "camelcase": "PureScript",
-      "title": "PureScript",
       "scope": "source.purescript",
-      "file-types": [
-        "^(purescript|purs)$"
-      ],
-      "injection-regex": "^purescript$",
-      "class-name": "TreeSitterPurescript"
+      "path": ".",
+      "file-types": ["purs"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm",
+      "injection-regex": "^(purescript|purs)$"
     }
   ],
   "metadata": {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "license": "MIT",
     "description": "PureScript grammar for tree-sitter",
     "authors": [
@@ -24,16 +24,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/postsolar/tree-sitter-purescript"
+      "repository": "https://github.com/grammar-grove/tree-sitter-purescript"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true,
-    "zig": false
   }
 }

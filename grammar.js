@@ -7,33 +7,28 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const basic = require('./grammar/basic.js')
-const id = require('./grammar/id.js')
-const rows = require('./grammar/rows_and_records.js')
-const type = require('./grammar/type.js')
-const exp = require('./grammar/exp.js')
-const pat = require('./grammar/pat.js')
-const import_ = require('./grammar/import.js')
-const module_ = require('./grammar/module.js')
-const data = require('./grammar/data.js')
-const class_ = require('./grammar/class.js')
-const decl = require('./grammar/decl.js')
-const derive = require('./grammar/derive.js')
-const pattern = require('./grammar/pattern.js')
-const { terminated } = require('./grammar/util.js')
+const basic = require("./grammar/basic.js");
+const id = require("./grammar/id.js");
+const rows = require("./grammar/rows_and_records.js");
+const type = require("./grammar/type.js");
+const exp = require("./grammar/exp.js");
+const pat = require("./grammar/pat.js");
+const import_ = require("./grammar/import.js");
+const module_ = require("./grammar/module.js");
+const data = require("./grammar/data.js");
+const class_ = require("./grammar/class.js");
+const decl = require("./grammar/decl.js");
+const derive = require("./grammar/derive.js");
+const pattern = require("./grammar/pattern.js");
+const { terminated } = require("./grammar/util.js");
 
 module.exports = grammar({
-  name: 'purescript',
+  name: "purescript",
 
   /**
    * These rules may occur anywhere in the grammar and don't have to be specified.
    */
-  extras: $ => [
-    /\p{Zs}/,
-    /\n/,
-    /\r/,
-    $.comment,
-  ],
+  extras: ($) => [/\p{Zs}/, /\n/, /\r/, $.comment],
 
   /**
    * These rules are handled manually by the scanner. Whenever their identifiers are used in the rule tree, the parser
@@ -41,7 +36,7 @@ module.exports = grammar({
    * Since the newline character is present both here and in `extras`, the scanner will be called before every token.
    * This makes indentation/layout tracking simpler.
    */
-  externals: $ => [
+  externals: ($) => [
     $._layout_semicolon,
     $._layout_start,
     $._layout_end,
@@ -50,15 +45,15 @@ module.exports = grammar({
     $._tyconsym,
     $.comment,
     $.comma,
-    '@',
-    '=',
-    '|',
-    'in',
+    "@",
+    "=",
+    "|",
+    "in",
     /\n/,
     $.empty_file,
   ],
 
-  inline: $ => [
+  inline: ($) => [
     $._number,
     $._stringly,
     $._qvarid,
@@ -89,18 +84,12 @@ module.exports = grammar({
     $._qualifying_module,
   ],
 
-  precedences: _ => [
-    [
-      'infix-type',
-      'btype',
-    ],
-    [
-      'function-type',
-      'type',
-    ],
+  precedences: (_) => [
+    ["infix-type", "btype"],
+    ["function-type", "type"],
   ],
 
-  conflicts: $ => [
+  conflicts: ($) => [
     /**
      * Rows and records conflict with parenthesized types.
      * Seems to be related to visible type application specifically.
@@ -172,6 +161,8 @@ module.exports = grammar({
      * immediate lookahead.
      */
     [$._fun_name, $.pat_name],
+    // `x@p` as-pattern versus `x @T` type application
+    [$.exp_name, $.pat_as],
     [$.signature, $.pat_name],
     [$.exp_name, $._pat_constructor],
     [$.exp_name, $.pat_name],
@@ -225,8 +216,8 @@ module.exports = grammar({
      * to write `t :: forall a. forall b. ...`, in which case it wouldn't
      * parse the second `forall` correctly.
      */
-    [$._type,],
-    [$._btype,],
+    [$._type],
+    [$._btype],
 
     /**
      * Ado-notation is currently tricky for two reasons:
@@ -236,36 +227,32 @@ module.exports = grammar({
      * A future ideal solution would be to handle it at the scanner level.
      */
     [$.exp_ado],
-
   ],
 
-  word: $ => $._varid,
+  word: ($) => $._varid,
 
   rules: {
-    purescript: $ => choice(
-      $.empty_file,
-      $._decl_module,
-      terminated($, $._topdecl),
-    ),
+    purescript: ($) => choice($.empty_file, $._decl_module, terminated($, $._topdecl)),
 
-    _topdecl: $ => choice(
-      alias($.decl_type, $.type_alias),
-      $.type_role_declaration,
-      alias($.decl_data, $.data),
-      alias($.decl_newtype, $.newtype),
-      // TODO: Imports cannot come in random places,
-      // the structure of a module is always `module M [exports] where [imports] …`
-      // should group these together to remove extra parser overhead and simplify it for all other symbols
-      alias($.decl_import, $.import),
-      $.class_declaration,
-      $.class_instance,
-      $._decl_foreign,
-      alias($.decl_derive, $.derive_declaration),
-      $._decl,
-      $.kind_declaration,
-      $.kind_value_declaration,
-      alias($.decl_pattern, $.pattern_synonym),
-    ),
+    _topdecl: ($) =>
+      choice(
+        alias($.decl_type, $.type_alias),
+        $.type_role_declaration,
+        alias($.decl_data, $.data),
+        alias($.decl_newtype, $.newtype),
+        // TODO: Imports cannot come in random places,
+        // the structure of a module is always `module M [exports] where [imports] …`
+        // should group these together to remove extra parser overhead and simplify it for all other symbols
+        alias($.decl_import, $.import),
+        $.class_declaration,
+        $.class_instance,
+        $._decl_foreign,
+        alias($.decl_derive, $.derive_declaration),
+        $._decl,
+        $.kind_declaration,
+        $.kind_value_declaration,
+        alias($.decl_pattern, $.pattern_synonym),
+      ),
 
     ...basic,
     ...id,
@@ -280,5 +267,5 @@ module.exports = grammar({
     ...decl,
     ...derive,
     ...pattern,
-  }
-})
+  },
+});
