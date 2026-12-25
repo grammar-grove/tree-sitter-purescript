@@ -12,7 +12,10 @@ module.exports = {
       $._simpletype,
       "=",
       sep1("|", seq($.constructor, repeat($._type))),
+      repeat($.derive_clause),
     ),
+
+  derive_clause: ($) => seq("derive", "(", optional(sep1($.comma, $.class_name)), ")"),
 
   // ----- Newtype ------------------------------------------------------------
 
@@ -29,5 +32,6 @@ module.exports = {
       $._simpletype,
       "=",
       $.newtype_constructor,
+      repeat($.derive_clause),
     ),
 };

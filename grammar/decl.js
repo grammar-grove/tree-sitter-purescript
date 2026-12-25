@@ -67,7 +67,8 @@ module.exports = {
 
   _newkind_type_signature: ($) => prec.dynamic(1, seq("data", $._tyconid, $._type_annotation)),
 
-  kind_declaration: ($) => seq(optional(alias($._newkind_type_signature, $.kind_signature)), "data", $._simpletype),
+  kind_declaration: ($) =>
+    seq(optional(alias($._newkind_type_signature, $.kind_signature)), "data", $._simpletype, repeat($.derive_clause)),
 
   kind_value_declaration: ($) => seq("foreign", "import", "data", $._simpletype, $._type_annotation),
 };

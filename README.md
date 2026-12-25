@@ -19,8 +19,11 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- A very long single line, or many unterminated `{-` openers, parses in quadratic time.
-- Layouts nest at most 512 deep; anything deeper is a parse error.
+- A very long single line parses in quadratic time (about a third of a second at 8 KB): the layout scanner needs the
+  column of each token, and tree-sitter computes it by rescanning the line.
+- Layouts nest at most 512 deep, because tree-sitter limits the scanner state to 1024 bytes; anything deeper is a
+  parse error.
+- Haskell-style pattern synonyms are not PureScript and are not parsed.
 
 ## Develop
 

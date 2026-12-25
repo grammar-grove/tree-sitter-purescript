@@ -100,6 +100,7 @@ typedef enum {
   IN,
   INDENT,
   EMPTY,
+  UNTERMINATED_COMMENT,
   FAIL,
 } Sym;
 
@@ -118,6 +119,7 @@ static char *sym_names[] = {
   "in",
   "indent",
   "empty",
+  "unterminated_comment",
 };
 #endif
 
@@ -852,10 +854,54 @@ static Result in(State *state) {
 }
 
 /**
+ * Advance past whitespace and comments, to look ahead at the next token.
+ */
+static void skip_trivia(State *state) {
+  for (;;) {
+    if (isws(PEEK)) {
+      S_ADVANCE;
+    } else if (PEEK == '-') {
+      S_ADVANCE;
+      if (PEEK != '-') return;
+      while (PEEK != 0 && !is_newline(PEEK)) S_ADVANCE;
+    } else if (PEEK == '{') {
+      S_ADVANCE;
+      if (PEEK != '-') return;
+      S_ADVANCE;
+      for (int32_t last = 0; PEEK != 0 && !(last == '-' && PEEK == '}'); S_ADVANCE) last = PEEK;
+      if (PEEK == '}') S_ADVANCE;
+    } else {
+      return;
+    }
+  }
+}
+
+/**
+ * Whether the lookahead is the `else` of an `if`. The `else` of `else instance` starts a declaration instead.
+ */
+static bool if_else(State *state) {
+  if (!seq("else", state) || varid_char(PEEK)) return false;
+  skip_trivia(state);
+  return !token("instance", state);
+}
+
+/**
  * An `else` token may end a layout opened in the body of a `then`.
  */
 static Result else_(State *state) {
-  return !token("else instance", state) && token("else", state) ? end_or_semicolon("else", state) : res_cont;
+  return if_else(state) ? end_or_semicolon("else", state) : res_cont;
+}
+
+/**
+ * An `else` on a new line closes a block it is not indented past, and never starts a new statement of the block that
+ * holds its `if`.
+ */
+static Result newline_else(uint32_t indent, State *state) {
+  if (PEEK != 'e' || !(SYM(SEMICOLON) || SYM(END)) || !indent_lesseq(indent, state)) return res_cont;
+  if (!if_else(state)) return res_cont;
+  Result res = layout_end("newline_else", state);
+  SHORT_SCANNER;
+  return res_fail;
 }
 
 
@@ -969,6 +1015,12 @@ static Result multiline_comment_success(State *state) {
  */
 static Result multiline_comment(State *state) {
   for (;;) {
+    if (is_eof(state)) {
+      // Rejecting would rescan to the end of input from every later `{-`, which is quadratic. No rule accepts this
+      // token, so it is still a parse error.
+      MARK("unterminated_comment", false, state);
+      return finish(UNTERMINATED_COMMENT, "unterminated_comment");
+    }
     switch (PEEK) {
       case '-':
         S_ADVANCE;
@@ -977,11 +1029,6 @@ static Result multiline_comment(State *state) {
           return multiline_comment_success(state);
         }
         break;
-      case 0: {
-        Result res = eof(state);
-        SHORT_SCANNER;
-        return res_fail;
-      }
       default:
         S_ADVANCE;
         break;
@@ -1026,13 +1073,14 @@ static Result comment(State *state) {
  * [case a of a -> a, case a of a -> a]
  * [case a of a -> a | a <- a]
  *
- * Commas, vertical bars and closing brackets are able to close those.
+ * Commas, vertical bars and closing brackets or braces are able to close those.
  *
  * Because commas can also occur in class layouts at the top level, e.g. in fixity decls, the comma rule has to be
  * parsed here as well.
  */
 static Result close_layout_in_list(State *state) {
   switch (PEEK) {
+    case '}':
     case ']': {
       if (state->symbols[END]) {
         pop(state);
@@ -1195,6 +1243,8 @@ static Result newline_token(uint32_t indent, State *state) {
     return res_fail;
   }
   Result res = newline_where(indent, state);
+  SHORT_SCANNER;
+  res = newline_else(indent, state);
   SHORT_SCANNER;
   if (PEEK == 'i') return in(state);
   return res_cont;

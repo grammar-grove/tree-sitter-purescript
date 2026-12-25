@@ -19,7 +19,6 @@ const data = require("./grammar/data.js");
 const class_ = require("./grammar/class.js");
 const decl = require("./grammar/decl.js");
 const derive = require("./grammar/derive.js");
-const pattern = require("./grammar/pattern.js");
 const { terminated } = require("./grammar/util.js");
 
 module.exports = grammar({
@@ -51,6 +50,7 @@ module.exports = grammar({
     "in",
     /\n/,
     $.empty_file,
+    $._unterminated_comment,
   ],
 
   inline: ($) => [
@@ -218,21 +218,16 @@ module.exports = grammar({
      */
     [$._type],
     [$._btype],
-
-    /**
-     * Ado-notation is currently tricky for two reasons:
-     * 1) It isn't natively supported by layout scanner, unlike do-notation.
-     * 2) It terminates with `in` keyword, which conflicts with `let … in …`-expressions.
-     *    This in turn prevents us from simply using the same rules as for do-notation.
-     * A future ideal solution would be to handle it at the scanner level.
-     */
-    [$.exp_ado],
   ],
 
   word: ($) => $._varid,
 
   rules: {
-    purescript: ($) => choice($.empty_file, $._decl_module, terminated($, $._topdecl)),
+    purescript: ($) =>
+      seq(repeat(alias($._shebang, $.comment)), choice($.empty_file, $._decl_module, terminated($, $._topdecl))),
+
+    // Only valid before everything else: elsewhere `#!` is an operator.
+    _shebang: (_) => token(prec(1, /#![^\n]*/)),
 
     _topdecl: ($) =>
       choice(
@@ -251,7 +246,6 @@ module.exports = grammar({
         $._decl,
         $.kind_declaration,
         $.kind_value_declaration,
-        alias($.decl_pattern, $.pattern_synonym),
       ),
 
     ...basic,
@@ -266,6 +260,5 @@ module.exports = grammar({
     ...class_,
     ...decl,
     ...derive,
-    ...pattern,
   },
 });

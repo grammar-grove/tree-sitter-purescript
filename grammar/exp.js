@@ -125,16 +125,18 @@ module.exports = {
 
   statement: ($) => choice($._statement_exp, $.bind_pattern, $.let),
 
+  // Only a do block takes `let … in` as a statement: in an ado block that `in` ends the block.
+  _do_statement: ($) => choice($._statement_exp, $.bind_pattern, $.let, $.exp_let_in),
+
   _do_kw: (_) => "do",
   _do: ($) => choice("do", qualified($, $._do_kw)),
-  exp_do: ($) => seq($._do, layouted($, $.statement)),
+  exp_do: ($) => seq($._do, layouted($, alias($._do_statement, $.statement))),
 
   _ado_kw: (_) => "ado",
   _ado: ($) => choice("ado", qualified($, $._ado_kw)),
   _ado_in: ($) => seq("in", field("in", layouted($, $._exp))),
 
-  exp_ado: ($) =>
-    seq($._ado, $._layout_start, optional(terminated($, $.statement)), $._ado_in, optional($._layout_end)),
+  exp_ado: ($) => seq($._ado, $._layout_start, optional(terminated($, $.statement)), $._ado_in),
 
   _do_or_ado_block: ($) => choice($.exp_do, $.exp_ado),
 

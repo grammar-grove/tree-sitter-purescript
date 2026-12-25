@@ -1,0 +1,279 @@
+================================================================================
+Shebang lines
+================================================================================
+
+#! shebang line 1
+#! shebang line 2
+module T where
+x = 1
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (comment)
+  (comment)
+  (qualified_module
+    (module))
+  (where)
+  (function
+    (variable)
+    (exp_literal
+      (integer))))
+
+================================================================================
+Let with an indented in as a do statement
+================================================================================
+
+test = do
+  let foo = bar
+    in baz
+  foo
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (function
+    (variable)
+    (exp_do
+      (statement
+        (exp_let_in
+          (declarations
+            (function
+              (variable)
+              (exp_name
+                (variable))))
+          (exp_name
+            (variable))))
+      (statement
+        (exp_name
+          (variable))))))
+
+================================================================================
+Else on its own line inside do blocks
+================================================================================
+
+foo = do
+  if true then
+    false
+  else if false then do
+    that
+    else do
+     what
+  that
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (function
+    (variable)
+    (exp_do
+      (statement
+        (exp_if
+          (exp_name
+            (variable))
+          (exp_name
+            (variable))
+          (exp_if
+            (exp_name
+              (variable))
+            (exp_do
+              (statement
+                (exp_name
+                  (variable))))
+            (exp_do
+              (statement
+                (exp_name
+                  (variable)))))))
+      (statement
+        (exp_name
+          (variable))))))
+
+================================================================================
+Else after a comment between chained instances
+================================================================================
+
+module T where
+
+instance a :: Foo Int where
+  foo = 1
+else
+-- comment
+instance b :: Foo x where
+  foo = 2
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (qualified_module
+    (module))
+  (where)
+  (class_instance
+    (instance_name)
+    (instance_head
+      (class_name
+        (type))
+      (type_name
+        (type)))
+    (where)
+    (function
+      (variable)
+      (exp_literal
+        (integer))))
+  (class_instance
+    (comment)
+    (instance_name)
+    (instance_head
+      (class_name
+        (type))
+      (type_name
+        (type_variable)))
+    (where)
+    (function
+      (variable)
+      (exp_literal
+        (integer)))))
+
+================================================================================
+A closing brace ends a case block
+================================================================================
+
+maybe = { bind: \ma f -> case ma of
+    Nothing -> Nothing
+    Just a -> f a }
+x = 1
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (function
+    (variable)
+    (record_literal
+      (record_field
+        (field_name)
+        (field_value
+          (exp_lambda
+            (pat_name
+              (variable))
+            (pat_name
+              (variable))
+            (exp_case
+              (exp_name
+                (variable))
+              (alts
+                (alt
+                  (pat_name
+                    (constructor))
+                  (exp_name
+                    (constructor)))
+                (alt
+                  (pat_apply
+                    (pat_name
+                      (constructor))
+                    (pat_name
+                      (variable)))
+                  (exp_apply
+                    (exp_name
+                      (variable))
+                    (exp_name
+                      (variable)))))))))))
+  (function
+    (variable)
+    (exp_literal
+      (integer))))
+
+================================================================================
+Nested ado blocks ending in a parenthesis
+================================================================================
+
+test8 = \_ -> ado
+  in (ado
+    in 1.0)
+y = 1
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (function
+    (variable)
+    (exp_lambda
+      (pat_wildcard
+        (pat_wildcard))
+      (exp_ado
+        (exp_parens
+          (exp_ado
+            (exp_literal
+              (number)))))))
+  (function
+    (variable)
+    (exp_literal
+      (integer))))
+
+================================================================================
+Deriving clauses, negative type literals and parenthesized qualified operators
+================================================================================
+
+data X = X | Y
+  derive (Eq, Ord)
+
+newtype N = N Int
+  derive (Eq)
+
+y = x :: Proxy (-1)
+
+main = P.($) log 1
+
+--------------------------------------------------------------------------------
+
+(purescript
+  (data
+    (type)
+    (constructor)
+    (constructor)
+    (derive_clause
+      (class_name
+        (type))
+      (comma)
+      (class_name
+        (type))))
+  (newtype
+    (type)
+    (newtype_constructor
+      (constructor)
+      (type_name
+        (type)))
+    (derive_clause
+      (class_name
+        (type))))
+  (function
+    (variable)
+    (exp_name
+      (variable))
+    (type_apply
+      (type_name
+        (type))
+      (type_parens
+        (type_literal
+          (integer)))))
+  (function
+    (variable)
+    (exp_apply
+      (exp_name
+        (qualified_operator
+          (module)
+          (operator)))
+      (exp_name
+        (variable))
+      (exp_literal
+        (integer)))))
+
+================================================================================
+Unterminated block comment
+:error
+================================================================================
+
+x = 1
+{- not closed
+
+--------------------------------------------------------------------------------
+
+

@@ -34,7 +34,9 @@ module.exports = {
 
   // Qualified and unqualified identifier or operator in parens.
   _var: ($) => choice($.variable, parens($._operator_or_minus)),
-  _qvar: ($) => choice($._qvarid, parens($._q_op)),
+  _qvar: ($) => choice($._qvarid, parens($._q_op), alias($._qualified_section, $.qualified_operator)),
+  // `P.($)`: an operator qualified from outside its parentheses.
+  _qualified_section: ($) => qualified($, parens($._operator_or_minus)),
 
   // ------------------------------------------------------------------------
   // Data constructors
@@ -77,7 +79,7 @@ module.exports = {
   // 2. All other type operators behave exactly the same way
   tycon_arrow: ($) => parens($._arrow),
 
-  type_literal: ($) => choice($.integer, $.string, $.triple_quote_string),
+  type_literal: ($) => choice($.integer, seq("-", $.integer), $.string, $.triple_quote_string),
 
   _qtycon: ($) => choice($._qtyconid, parens($._qtyconsym)),
 
